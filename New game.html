@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes, viewport-fit=cover">
+  <title>Call Bridge · Card Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f7f3eb;
+      --surface: #ffffff;
+      --text: #2e241f;
+      --text-soft: #5e5248;
+      --primary: #6b4e3d;
+      --primary-light: #a1887f;
+      --accent: #d9b382;
+      --red-suit: #c94b4b;
+      --black-suit: #2d2d2d;
+      --shadow: 0 10px 25px -8px rgba(0,0,0,0.1), 0 4px 8px rgba(0,0,0,0.05);
+      --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      --border: #e0d7cc;
+      --hover-glow: 0 0 0 3px rgba(107, 78, 61, 0.3);
+      --radius-card: 12px;
+      --radius-btn: 30px;
+      --transition: 0.2s ease;
+    }
+
+    body.dark {
+      --bg: #1f1a16;
+      --surface: #2c241e;
+      --text: #ede0d4;
+      --text-soft: #b7a797;
+      --primary: #c4a48b;
+      --primary-light: #8b6f5c;
+      --accent: #b38b5b;
+      --red-suit: #e07b7b;
+      --black-suit: #e6d9cc;
+      --shadow: 0 10px 25px -8px rgba(0,0,0,0.5);
+      --card-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      --border: #4a3e34;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .app-container {
+      max-width: 1100px;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 42px;
+      padding: 24px 22px 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(2px);
+      transition: background 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* header & controls */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    h1 {
+      font-weight: 600;
+      font-size: 1.9rem;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .theme-toggle {
+      background: var(--border);
+      border: none;
+      border-radius: 30px;
+      padding: 8px 16px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: all 0.2s;
+    }
+    .theme-toggle:hover {
+      background: var(--primary-light);
+      color: white;
+      border-color: transparent;
+    }
+
+    /* player tabs */
+    .player-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg);
+      padding: 8px;
+      border-radius: 50px;
+      width: fit-content;
+    }
+    .player-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--text-soft);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }   .player-btn.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .player-btn:hover:not(.active) {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin: 5px 0;
+    }
+    .selected-count {
+      background: var(--bg);
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bid-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .bid-input {
+      width: 70px;
+      padding: 10px 12px;
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      text-align: center;
+      font-size: 1rem;
+    }
+    .score-badge {
+      background: var(--primary);
+      color: white;
+      border-radius: 30px;
+      padding: 8px 20px;
+      font-weight: 700;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 5px 0;
+    }
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: var(--radius-btn);
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      color: var(--text);
+      background: var(--bg);
+      font-size: 0.9rem;
+    }
+    .btn:hover {
+      background: var(--primary-light);
+      color: white;
+      border-color: transparent;
+      transform: translateY(-1px);
+    }
+    .btn.primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-weight: 600;
+    }
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* card grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .card {
+      aspect-ratio: 2.5 / 3.5;
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      border: 1.5px solid var(--border);
+      font-size: clamp(0.7rem, 2vw, 1rem);
+      padding: 3px;
+      user-select: none;
+    }
+    .card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 16px 25px rgba(0,0,0,0.15);
+      border-color: var(--primary);
+    }
+    .card.selected {
+      background: #f0e3d3;
+      border: 2px solid var(--primary);
+      box-shadow: var(--hover-glow);
+    }
+    body.dark .card.selected {
+      background: #3f3329;
+    }
+    .card .rank {
+      font-size: 1.3em;
+      line-height: 1;
+    }
+    .card .suit {
+      font-size: 1.5em;
+      line-height: 1;
+    }
+    .red-suit {
+      color: var(--red-suit);
+    }
+    .black-suit {
+      color: var(--black-suit);
+    }
+    .check-mark {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: 0.2s;
+    }
+    .card.selected .check-mark {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @media (max-width: 750px) {
+      .card-grid {
+        gap: 5px;
+      }
+      .app-container {
+        padding: 16px;
+      }
+    }
+    @media (max-width: 550px) {
+      .card-grid {
+        grid-template-columns: repeat(7, 1fr);
+      }
+    }
+    .reset-animation {
+      animation: fadePop 0.4s ease-out;
+    }
+    @keyframes fadePop {
+      0% { opacity: 0.6; transform: scale(0.95); }
+      50% { opacity: 0.9; transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1); }
+    }  </style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+  <div class="top-bar">
+    <h1>♠️ Call Bridge</h1>
+    <button class="theme-toggle" id="themeToggle">🌓 Dark/Light</button>
+  </div>
+
+  <!-- Player switching -->
+  <div class="player-tabs" id="playerTabs">
+    <button class="player-btn active" data-player="0">👤 Player 1</button>
+    <button class="player-btn" data-player="1">👤 Player 2</button>
+    <button class="player-btn" data-player="2">👤 Player 3</button>
+    <button class="player-btn" data-player="3">👤 Player 4</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="selected-count" id="selectedDisplay">🃏 Selected: 0</div>
+    <div class="bid-area">
+      <label>Bid:</label>
+      <input type="number" id="bidInput" class="bid-input" min="0" max="13" value="0" placeholder="Bid">
+      <span class="score-badge" id="scoreDisplay">Score: 0</span>
+    </div>
+  </div>
+
+  <div class="action-buttons">
+    <button class="btn" id="resetBtn">↺ Reset</button>
+    <button class="btn" id="selectAllBtn">✅ Select All</button>
+    <button class="btn" id="clearAllBtn">⬜ Clear All</button>
+    <div class="filter-group">
+      <button class="btn filter-suit" data-suit="all">🌈 All</button>
+      <button class="btn filter-suit" data-suit="♠">♠</button>
+      <button class="btn filter-suit" data-suit="♥">♥</button>
+      <button class="btn filter-suit" data-suit="♦">♦</button>
+      <button class="btn filter-suit" data-suit="♣">♣</button>
+    </div>
+    <button class="btn" id="exportBtn">📤 Export</button>
+    <button class="btn" id="importBtn">📥 Import</button>
+  </div>
+
+  <!-- Card display grid -->
+  <div class="card-grid" id="cardGrid"></div>
+  <div style="font-size:0.8rem; color: var(--text-soft); text-align:center;">Click card to toggle selection • Track bids per player</div>
+</div>
+
+<script>
+  (function() {
+    // ----- Suite & Rank definitions -----
+    const suits = ['♠', '♥', '♦', '♣'];
+    const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+    
+    // ----- State -----
+    const STORAGE_KEY = 'callBridgeMultiState';
+    const NUM_PLAYERS = 4;
+    
+    // Default structure: players array with selected cards (Set of strings "rank+suit") and bid
+    const createInitialState = () => ({
+      players: Array.from({ length: NUM_PLAYERS }, () => ({
+        selected: [],   // will store card identifiers like "A♠"
+        bid: 0
+      })),
+      currentPlayer: 0,
+      darkMode: false
+    });
+
+    // Load state from localStorage
+    function loadState() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          // Validate structure
+          if (parsed && Array.isArray(parsed.players) && parsed.players.length === NUM_PLAYERS) {
+            // Ensure selected arrays exist
+            parsed.players.forEach(p => {
+              if (!Array.isArray(p.selected)) p.selected = [];
+              if (typeof p.bid !== 'number') p.bid = 0;
+            });
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // ----- App State -----
+    let appState = loadState();
+    
+    // UI elements
+    const cardGrid = document.getElementById('cardGrid');
+    const playerTabs = document.getElementById('playerTabs');
+    const selectedDisplay = document.getElementById('selectedDisplay');
+    const bidInput = document.getElementById('bidInput');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const themeToggle = document.getElementById('themeToggle');
+    const resetBtn = document.getElementById('resetBtn');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const filterButtons = document.querySelectorAll('.filter-suit');
+    
+    let currentFilterSuit = 'all'; // 'all' or suit symbol
+
+    // ----- Helper: get current player data -----
+    function getCurrentPlayerData() {
+      return appState.players[appState.currentPlayer];
+    }
+
+    // ----- Card identifier utilities -----
+    function cardId(rank, suit) {
+      return `${rank}${suit}`;
+    }
+
+    // ----- Render card grid based on filter & current player selection-----
+    function renderCards() {
+      if (!cardGrid) return;
+      const playerData = getCurrentPlayerData();
+      const selectedSet = new Set(playerData.selected);
+      
+      let cardsToRender = [];
+      suits.forEach(suit => {
+        ranks.forEach(rank => {
+          cardsToRender.push({ rank, suit });
+        });
+      });
+      
+      // Apply filter
+      if (currentFilterSuit !== 'all') {
+        cardsToRender = cardsToRender.filter(c => c.suit === currentFilterSuit);
+      }
+      
+      cardGrid.innerHTML = '';
+      
+      cardsToRender.forEach(({ rank, suit }) => {
+        const id = cardId(rank, suit);
+        const isSelected = selectedSet.has(id);
+        const isRed = (suit === '♥' || suit === '♦');
+        
+        const cardDiv = document.createElement('div');
+        cardDiv.className = `card ${isSelected ? 'selected' : ''}`;
+        cardDiv.setAttribute('data-cardid', id);
+        
+        cardDiv.innerHTML = `
+          <span class="rank ${isRed ? 'red-suit' : 'black-suit'}">${rank}</span>
+          <span class="suit ${isRed ? 'red-suit' : 'black-suit'}">${suit}</span>
+          <span class="check-mark">✔</span>
+        `;
+        
+        cardDiv.addEventListener('click', (e) => {
+          toggleCard(id);
+          // subtle click animation
+          cardDiv.style.transform = 'scale(0.92)';
+          setTimeout(() => {
+            if (cardDiv) cardDiv.style.transform = '';
+          }, 120);
+        });
+        
+        cardGrid.appendChild(cardDiv);
+      });
+      
+      updateStatsAndBidDisplay();
+    }
+
+    // Toggle card selection for current player
+    function toggleCard(cardIdentifier) {
+      const playerData = getCurrentPlayerData();
+      const selected = playerData.selected;
+      const index = selected.indexOf(cardIdentifier);
+      
+      if (index > -1) {
+        selected.splice(index, 1);
+      } else {
+        selected.push(cardIdentifier);
+      }
+      
+      saveState(appState);
+      renderCards();
+      playClickSound();
+    }
+
+    // Optional sound effect
+    function playClickSound() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.gain.value = 0.05;
+        osc.frequency.value = 800;
+        osc.type = 'sine';
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch (e) {}
+    }
+
+    // Update selected count, bid input, score
+    function updateStatsAndBidDisplay() {
+      const playerData = getCurrentPlayerData();
+      const count = playerData.selected.length;
+      selectedDisplay.textContent = `🃏 Selected: ${count}`;
+      
+      // Update bid input to reflect current player bid
+      bidInput.value = playerData.bid;
+      
+      // Calculate score: simple rule: tricks made = selected cards count? 
+      // In Call Bridge, score often = bid if made, else negative. We'll show selected vs bid.
+      const bid = playerData.bid;
+      const tricks = count; // selected cards represent won tricks
+      let score = 0;
+      if (bid > 0) {
+        if (tricks >= bid) {
+          score = bid + (tricks - bid) * 0.1; // basic positive
+        } else {
+          score = -bid;
+        }
+      }
+      scoreDisplay.textContent = `Score: ${score.toFixed(1)}`;
+    }
+
+    // Update bid from input
+    function updateBid(value) {
+      const num = parseInt(value, 10);
+      if (isNaN(num)) return;
+      const clamped = Math.min(13, Math.max(0, num));
+      const playerData = getCurrentPlayerData();
+      playerData.bid = clamped;
+      bidInput.value = clamped;
+      saveState(appState);
+      updateStatsAndBidDisplay();
+    }
+
+    // Switch player
+    function switchPlayer(index) {
+      if (index === appState.currentPlayer) return;
+      appState.currentPlayer = index;
+      saveState(appState);
+      updatePlayerTabActive();
+      renderCards();
+    }
+function updatePlayerTabActive() {
+      const buttons = document.querySelectorAll('.player-btn');
+      buttons.forEach(btn => {
+        const playerIdx = parseInt(btn.getAttribute('data-player'), 10);
+        if (playerIdx === appState.currentPlayer) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+    }
+
+    // Reset current player selections
+    function resetCurrentPlayer() {
+      const playerData = getCurrentPlayerData();
+      playerData.selected = [];
+      playerData.bid = 0;
+      saveState(appState);
+      renderCards();
+      // animation on grid
+      cardGrid.classList.add('reset-animation');
+      setTimeout(() => cardGrid.classList.remove('reset-animation'), 400);
+    }
+
+    // Select all visible cards (respect filter)
+    function selectAllVisible() {
+      const playerData = getCurrentPlayerData();
+      const selectedSet = new Set(playerData.selected);
+      let added = false;
+      
+      suits.forEach(suit => {
+        if (currentFilterSuit !== 'all' && suit !== currentFilterSuit) return;
+        ranks.forEach(rank => {
+          const id = cardId(rank, suit);
+          if (!selectedSet.has(id)) {
+            playerData.selected.push(id);
+            added = true;
+          }
+        });
+      });
+      if (added) {
+        saveState(appState);
+        renderCards();
+      }
+    }
+
+    function clearAllVisible() {
+      const playerData = getCurrentPlayerData();
+      if (currentFilterSuit === 'all') {
+        if (playerData.selected.length === 0) return;
+        playerData.selected = [];
+      } else {
+        const selectedSet = new Set(playerData.selected);
+        const toRemove = new Set();
+        ranks.forEach(rank => {
+          const id = cardId(rank, currentFilterSuit);
+          if (selectedSet.has(id)) toRemove.add(id);
+        });
+        if (toRemove.size === 0) return;
+        playerData.selected = playerData.selected.filter(id => !toRemove.has(id));
+      }
+      saveState(appState);
+      renderCards();
+    }
+
+    // Export / Import
+    function exportGame() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      navigator.clipboard.writeText(dataStr).then(() => {
+        alert('📋 Game state copied to clipboard!');
+      }).catch(() => {
+        prompt('Copy this JSON:', dataStr);
+      });
+    }
+
+    function importGame() {
+      const json = prompt('Paste game JSON here:');
+      if (!json) return;
+      try {
+        const parsed = JSON.parse(json);
+        if (parsed && Array.isArray(parsed.players) && parsed.players.length === NUM_PLAYERS) {
+          appState = parsed;
+          // sanitize
+          appState.players.forEach(p => {
+            if (!Array.isArray(p.selected)) p.selected = [];
+            if (typeof p.bid !== 'number') p.bid = 0;
+          });
+          if (typeof appState.currentPlayer !== 'number') appState.currentPlayer = 0;
+          saveState(appState);
+          applyDarkMode(appState.darkMode || false);
+          updatePlayerTabActive();
+          renderCards();
+          alert('✅ Game imported!');
+        } else {
+          alert('Invalid game structure.');
+        }
+      } catch (e) {
+        alert('Failed to parse JSON.');
+      }
+    }
+
+    // Dark mode
+    function applyDarkMode(enable) {
+      document.body.classList.toggle('dark', enable);
+      appState.darkMode = enable;
+      saveState(appState);
+    }
+
+    function toggleDarkMode() {
+      applyDarkMode(!appState.darkMode);
+    }
+
+    // Filter handling
+    function setFilter(suit) {
+      currentFilterSuit = suit;
+      // update active button visual
+      filterButtons.forEach(btn => {
+        const btnSuit = btn.getAttribute('data-suit');
+        if (btnSuit === suit) {
+          btn.style.background = 'var(--primary)';
+          btn.style.color = 'white';
+        } else {
+          btn.style.background = '';
+          btn.style.color = '';
+        }
+      });
+      renderCards();
+    }
+
+    // Event Listeners setup
+    function bindEvents() {
+      // Player tabs
+      playerTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.player-btn');
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute('data-player'), 10);
+        switchPlayer(idx);
+      });
+
+      bidInput.addEventListener('change', (e) => updateBid(e.target.value));
+      bidInput.addEventListener('input', (e) => {
+        // live update but with debounce idea? simple:
+        const val = e.target.value;
+        if (val !== '') updateBid(val);
+      });
+
+      resetBtn.addEventListener('click', resetCurrentPlayer);
+      selectAllBtn.addEventListener('click', selectAllVisible);
+      clearAllBtn.addEventListener('click', clearAllVisible);
+      
+      themeToggle.addEventListener('click', toggleDarkMode);
+      
+      exportBtn.addEventListener('click', exportGame);
+      importBtn.addEventListener('click', importGame);
+      
+      filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const suit = btn.getAttribute('data-suit');
+          setFilter(suit);
+        });
+      });
+    }
+
+    // Initial render
+    function initialRender() {
+      applyDarkMode(appState.darkMode || false);
+      updatePlayerTabActive();
+      setFilter('all'); // sets active filter button and renders
+      // set filter button styles default
+      filterButtons.forEach(btn => {
+        if (btn.getAttribute('data-suit') === 'all') {
+          btn.style.background = 'var(--primary)';
+          btn.style.color = 'white';
+        }
+      });
+    }
+
+    bindEvents();
+    initialRender();
+  })();
+</script>
+</body>
+</html>
+```
